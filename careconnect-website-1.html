@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CareConnect replaces the paper appointment book and patient folder with one secure, real-time clinic system — zero double-bookings, encrypted records, and reporting the clinic manager actually needs.">
+<meta name="theme-color" content="#0A2540">
+<title>CareConnect — The clinic runs on time.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A2540'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%234FA8DE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A2540;
+    --blue:#1D5DA6;
+    --blue-deep:#164a89;
+    --sky:#4FA8DE;
+    --paper:#F5F8FC;
+    --paper-deep:#EAF1F9;
+    --white:#FFFFFF;
+    --slate:#5C6B7A;
+    --slate-light:#8898A8;
+    --line:#DCE6F0;
+    --shadow: 0 8px 30px rgba(10,37,64,0.08);
+    --shadow-lg: 0 20px 60px rgba(10,37,64,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter', sans-serif;
+    color:var(--navy);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{ font-family:'Newsreader', serif; font-weight:500; letter-spacing:-0.01em; color:var(--navy); }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  a{ text-decoration:none; color:inherit; }
+  img{max-width:100%; display:block;}
+  ::selection{ background:var(--sky); color:var(--white); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+  @media (max-width:640px){ .wrap{ padding:0 20px; } }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--blue);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px; background:var(--blue);
+    display:inline-block;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(245,248,252,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:78px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Newsreader', serif; font-size:21px; font-weight:600;
+    color:var(--navy);
+  }
+  .logo .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--blue);
+    box-shadow:0 0 0 4px rgba(29,93,166,0.15);
+  }
+  .nav-links{ display:flex; gap:38px; align-items:center; }
+  .nav-links a{
+    font-size:14.5px; color:var(--slate); font-weight:500;
+    transition:color .2s ease;
+    position:relative;
+  }
+  .nav-links a:hover{ color:var(--navy); }
+  .nav-cta{
+    background:var(--navy); color:var(--white) !important;
+    padding:10px 20px; border-radius:7px; font-size:14px; font-weight:600;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .nav-cta:hover{ background:var(--blue); transform:translateY(-1px); }
+  .nav-toggle{ display:none; }
+
+  @media (max-width:860px){
+    .nav-links{ display:none; }
+    .desktop-cta{ display:none; }
+    .nav-toggle{ display:flex; }
+  }
+
+  :focus-visible{ outline:2px solid var(--blue); outline-offset:3px; border-radius:4px; }
+
+  .progress-bar{
+    position:fixed; top:0; left:0; height:2.5px; width:0%;
+    background:linear-gradient(90deg, var(--sky), var(--blue));
+    z-index:200; transition:width .1s linear;
+  }
+
+  .nav-links a.active{ color:var(--navy); }
+  .nav-links a{ padding-bottom:4px; border-bottom:2px solid transparent; }
+  .nav-links a.active{ border-bottom-color:var(--blue); }
+
+  .nav-toggle{
+    display:none; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:8px; border:1px solid var(--line);
+    background:var(--white); cursor:pointer; flex-direction:column; gap:4px;
+  }
+  .nav-toggle span{ width:16px; height:1.5px; background:var(--navy); transition:transform .25s ease, opacity .25s ease; }
+  .nav-toggle.open span:nth-child(1){ transform:translateY(5.5px) rotate(45deg); }
+  .nav-toggle.open span:nth-child(2){ opacity:0; }
+  .nav-toggle.open span:nth-child(3){ transform:translateY(-5.5px) rotate(-45deg); }
+
+  .mobile-drawer{
+    display:none; max-height:0; overflow:hidden; background:var(--white);
+    border-bottom:1px solid var(--line); transition:max-height .3s ease;
+  }
+  .mobile-drawer.open{ max-height:340px; }
+  .mobile-drawer .wrap{ padding:10px 32px 22px; display:flex; flex-direction:column; gap:4px; }
+  .mobile-drawer a{ padding:12px 4px; font-size:15px; color:var(--slate); font-weight:500; border-bottom:1px solid var(--line); }
+  .mobile-drawer a:last-child{ border-bottom:none; }
+  .mobile-drawer .nav-cta{ display:inline-block; margin-top:10px; width:fit-content; }
+  @media (max-width:860px){ .mobile-drawer{ display:block; } }
+
+  .to-top{
+    position:fixed; right:22px; bottom:22px; width:44px; height:44px; border-radius:50%;
+    background:var(--navy); color:var(--white); display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-lg); font-size:16px; z-index:90;
+    opacity:0; transform:translateY(10px) scale(.9); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease, background .2s ease;
+  }
+  .to-top.show{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+  .to-top:hover{ background:var(--blue); }
+
+  /* ---------- PULSE SPINE ---------- */
+  .spine{
+    position:absolute; left:50%; top:0; bottom:0;
+    width:1px; transform:translateX(-0.5px);
+    z-index:0; pointer-events:none;
+  }
+  .spine svg{ position:sticky; top:0; }
+
+  section{ position:relative; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 110px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 82% -10%, rgba(79,168,222,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 400px at -10% 30%, rgba(29,93,166,0.10), transparent 60%);
+    z-index:0;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:64px; align-items:center;
+    position:relative; z-index:1;
+  }
+  .hero h1{
+    font-size:56px; line-height:1.06; margin-bottom:22px; letter-spacing:-0.02em;
+  }
+  .hero h1 em{ font-style:italic; color:var(--blue); }
+  .hero p.lede{
+    font-size:18px; color:var(--slate); max-width:490px; margin-bottom:34px;
+  }
+  .btn-row{ display:flex; gap:14px; margin-bottom:48px; flex-wrap:wrap; }
+  .btn{
+    padding:14px 26px; border-radius:8px; font-size:15px; font-weight:600;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .2s ease;
+  }
+  .btn-primary{ background:var(--blue); color:var(--white); box-shadow:0 10px 24px rgba(29,93,166,0.28);}
+  .btn-primary:hover{ background:var(--blue-deep); transform:translateY(-2px); box-shadow:0 14px 30px rgba(29,93,166,0.34);}
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--blue); color:var(--blue); }
+
+  .stat-row{ display:flex; gap:36px; flex-wrap:wrap; }
+  .stat-row .stat{ }
+  .stat-row .stat .num{ font-family:'IBM Plex Mono'; font-size:22px; font-weight:500; color:var(--navy); }
+  .stat-row .stat .lbl{ font-size:12.5px; color:var(--slate-light); margin-top:2px; }
+
+  /* Hero mock */
+  .device{
+    background:var(--white);
+    border-radius:16px;
+    box-shadow:var(--shadow-lg);
+    border:1px solid var(--line);
+    overflow:hidden;
+    transform:rotate(0.4deg);
+  }
+  .device-bar{
+    display:flex; align-items:center; gap:6px;
+    padding:13px 16px; border-bottom:1px solid var(--line);
+    background:var(--paper-deep);
+  }
+  .device-bar span{ width:8px; height:8px; border-radius:50%; background:#C7D5E3; }
+  .device-bar .tab{
+    margin-left:10px; font-family:'IBM Plex Mono'; font-size:11px; color:var(--slate-light);
+    background:var(--white); padding:4px 10px; border-radius:5px; border:1px solid var(--line);
+  }
+  .device-body{ padding:22px 22px 26px; }
+  .device-title{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px; }
+  .device-title h4{ font-family:'Newsreader'; font-size:19px; font-weight:600; }
+  .device-title span{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--slate-light); }
+
+  .day-row{ display:flex; gap:8px; margin-bottom:18px; }
+  .day{
+    flex:1; text-align:center; padding:9px 0; border-radius:8px; border:1px solid var(--line);
+    font-family:'IBM Plex Mono'; font-size:12px; color:var(--slate);
+  }
+  .day .d{ font-size:15px; color:var(--navy); font-weight:500; margin-top:2px; }
+  .day.active{ background:var(--navy); border-color:var(--navy); }
+  .day.active *{ color:var(--white) !important; }
+
+  .slot-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:18px; }
+  .slot{
+    text-align:center; padding:11px 4px; border-radius:8px; border:1px solid var(--line);
+    font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--slate); background:var(--white);
+  }
+  .slot.taken{ color:var(--slate-light); text-decoration:line-through; background:var(--paper); }
+  .slot.picked{
+    background:var(--blue); color:var(--white); border-color:var(--blue);
+    position:relative;
+    animation:confirmPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes confirmPulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(29,93,166,0.35); }
+    50%{ box-shadow:0 0 0 7px rgba(29,93,166,0); }
+  }
+  .confirm-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--paper-deep); border-radius:9px; padding:12px 14px;
+    font-family:'IBM Plex Mono'; font-size:12px; color:var(--navy);
+  }
+  .confirm-row .ok{
+    width:18px; height:18px; border-radius:50%; background:var(--blue);
+    display:flex; align-items:center; justify-content:center; color:white; font-size:11px; flex-shrink:0;
+  }
+
+  @media (max-width:940px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .hero h1{ font-size:40px; }
+    .device{ transform:none; }
+  }
+
+  /* ---------- SECTION GENERIC ---------- */
+  .section{ padding:100px 0; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{ font-size:38px; line-height:1.15; }
+  .section-head p{ color:var(--slate); font-size:16.5px; margin-top:14px; }
+  .band{ background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .band-navy{ background:var(--navy); color:var(--white); }
+  .band-navy .eyebrow{ color:var(--sky); }
+  .band-navy .eyebrow::before{ background:var(--sky); }
+  .band-navy h2{ color:var(--white); }
+  .band-navy p{ color:#B9C9DB; }
+
+  /* ---------- PROBLEM / BEFORE-AFTER ---------- */
+  .compare{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--white); box-shadow:var(--shadow);}
+  .compare > div{ padding:40px 38px; }
+  .compare .before{ background:var(--paper-deep); border-right:1px solid var(--line); }
+  .compare h3{ font-size:14px; font-family:'IBM Plex Mono'; text-transform:uppercase; letter-spacing:.1em; font-weight:500; margin-bottom:22px; color:var(--slate); }
+  .compare .before h3{ color:#94651F; }
+  .compare .after h3{ color:var(--blue); }
+  .compare ul{ list-style:none; }
+  .compare li{ display:flex; gap:12px; margin-bottom:18px; font-size:15px; color:var(--slate); }
+  .compare li:last-child{ margin-bottom:0; }
+  .compare .before li::before{ content:"✕"; color:#B4894C; flex-shrink:0; font-size:13px; margin-top:3px; }
+  .compare .after li::before{ content:"✓"; color:var(--blue); flex-shrink:0; font-size:13px; margin-top:3px; font-weight:700;}
+  @media (max-width:760px){ .compare{ grid-template-columns:1fr; } .compare .before{ border-right:none; border-bottom:1px solid var(--line);} }
+
+  /* ---------- STAKEHOLDER CARDS ---------- */
+  .role-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .role-card{ background:var(--white); padding:30px 22px; transition:background .25s ease; }
+  .role-card:hover{ background:var(--paper-deep); }
+  .role-card .idx{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--sky); margin-bottom:14px; }
+  .role-card h4{ font-family:'Newsreader'; font-size:18px; margin-bottom:10px; font-weight:600; }
+  .role-card p{ font-size:13.5px; color:var(--slate); }
+  @media (max-width:940px){ .role-grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .role-grid{ grid-template-columns:1fr;} }
+
+  /* ---------- FEATURE ROWS ---------- */
+  .feature-row{ display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center; padding:70px 0; border-bottom:1px solid var(--line); }
+  .feature-row:last-child{ border-bottom:none; }
+  .feature-row.reverse .feature-copy{ order:2; }
+  .feature-row.reverse .feature-visual{ order:1; }
+  .feature-copy .tag{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--blue); text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+  .feature-copy h3{ font-size:29px; margin-bottom:16px; }
+  .feature-copy p{ color:var(--slate); font-size:16px; margin-bottom:22px; max-width:440px; }
+  .feature-copy ul{ list-style:none; }
+  .feature-copy li{ font-size:14.5px; color:var(--navy); margin-bottom:10px; padding-left:20px; position:relative; }
+  .feature-copy li::before{ content:"—"; position:absolute; left:0; color:var(--sky); }
+  @media (max-width:900px){ .feature-row, .feature-row.reverse{ grid-template-columns:1fr; gap:34px; } .feature-row.reverse .feature-copy{order:1;} .feature-row.reverse .feature-visual{order:2;} }
+
+  /* dashboard mock */
+  .mock-card{ background:var(--white); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+  .mock-head{ display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); background:var(--paper-deep); }
+  .mock-head span.t{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--slate-light); }
+  .mock-body{ padding:20px; }
+  .sched-row{ display:flex; align-items:center; gap:14px; padding:12px 10px; border-radius:9px; }
+  .sched-row:hover{ background:var(--paper); }
+  .sched-row .time{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--slate); width:56px; flex-shrink:0; }
+  .sched-row .bar{ flex:1; height:34px; border-radius:7px; background:var(--paper-deep); display:flex; align-items:center; padding:0 12px; font-size:12.5px; color:var(--navy); border-left:3px solid var(--sky); }
+  .sched-row .bar.busy{ border-left-color:var(--blue); background:#EAF3FC; }
+  .sched-row .tag2{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--white); background:var(--blue); padding:2px 8px; border-radius:20px; margin-left:auto; }
+
+  /* report mock (bars) */
+  .report-mock .mock-body{ display:flex; flex-direction:column; gap:16px; }
+  .bar-chart{ display:flex; align-items:flex-end; gap:10px; height:130px; padding-top:10px; }
+  .bar-chart .col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .bar-chart .col .fill{ width:100%; border-radius:5px 5px 0 0; background:linear-gradient(180deg, var(--sky), var(--blue)); }
+  .bar-chart .col .lbl{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--slate-light); }
+  .kpi-row{ display:flex; gap:14px; }
+  .kpi{ flex:1; background:var(--paper-deep); border-radius:9px; padding:12px; }
+  .kpi .n{ font-family:'IBM Plex Mono'; font-size:17px; color:var(--navy); }
+  .kpi .l{ font-size:10.5px; color:var(--slate-light); margin-top:2px; }
+
+  /* form mock */
+  .form-mock .mock-body{ display:flex; flex-direction:column; gap:12px; }
+  .field{ }
+  .field label{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--slate-light); text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:5px; }
+  .field .input{ border:1px solid var(--line); border-radius:7px; padding:10px 12px; font-size:13.5px; color:var(--navy); background:var(--paper); }
+  .field .input.valid{ border-color:var(--sky); background:#F1F8FD; }
+  .field .input.valid::after{ content:"✓"; }
+  .form-submit{ margin-top:6px; background:var(--navy); color:var(--white); text-align:center; padding:11px; border-radius:7px; font-size:13.5px; font-weight:600;}
+
+  /* ---------- ARCHITECTURE ---------- */
+  .arch{ display:flex; flex-direction:column; align-items:center; gap:0; margin-top:20px;}
+  .arch-tier{
+    width:100%; max-width:720px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14);
+    border-radius:12px; padding:20px 26px; text-align:center; position:relative;
+  }
+  .arch-tier .t-name{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--sky); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .arch-tier .t-desc{ font-size:14.5px; color:#CBD9E8; }
+  .arch-connector{ width:1px; height:34px; background:linear-gradient(var(--sky), transparent); position:relative; }
+  .arch-connector::after{ content:"↓"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--sky); font-size:12px; }
+
+  .nfr-pills{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:40px; }
+  .pill{ font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--white); border:1px solid rgba(255,255,255,0.25); padding:8px 16px; border-radius:30px; }
+  .pill b{ color:var(--sky); }
+
+  /* ---------- RESULTS / STATS ---------- */
+  .stats-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .stat-card{ background:var(--white); padding:40px 26px; text-align:center; }
+  .stat-card .big{ font-family:'IBM Plex Mono'; font-size:34px; color:var(--blue); font-weight:500; }
+  .stat-card .desc{ font-size:13.5px; color:var(--slate); margin-top:10px; }
+  @media (max-width:860px){ .stats-grid{ grid-template-columns:1fr 1fr;} }
+
+  /* ---------- ROLLOUT TIMELINE ---------- */
+  .timeline{ display:grid; grid-template-columns:repeat(3,1fr); gap:28px; position:relative; }
+  .timeline::before{
+    content:""; position:absolute; top:19px; left:8%; right:8%; height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px);
+    z-index:0;
+  }
+  .phase{ position:relative; z-index:1; }
+  .phase .marker{ width:38px; height:38px; border-radius:50%; background:var(--white); border:2px solid var(--blue); color:var(--blue); font-family:'IBM Plex Mono'; font-size:13px; display:flex; align-items:center; justify-content:center; margin-bottom:20px; }
+  .phase h4{ font-family:'Newsreader'; font-size:20px; margin-bottom:10px; }
+  .phase p{ color:var(--slate); font-size:14.5px; }
+  @media (max-width:760px){ .timeline{ grid-template-columns:1fr; } .timeline::before{ display:none; } }
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta-block{ text-align:center; padding:110px 0; }
+  .cta-block h2{ font-size:42px; margin-bottom:18px; }
+  .cta-block p{ color:var(--slate); font-size:17px; margin-bottom:36px; }
+  .cta-btns{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+  footer{ background:var(--navy); color:#B9C9DB; padding:56px 0 30px; }
+  .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px; padding-bottom:40px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:26px; }
+  .foot-brand .logo{ color:var(--white); margin-bottom:12px; }
+  .foot-brand p{ font-size:13.5px; max-width:280px; color:#93A7BC; }
+  .foot-cols{ display:flex; gap:64px; }
+  .foot-col h5{ font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#6F8AA6; margin-bottom:16px; }
+  .foot-col a{ display:block; font-size:14px; margin-bottom:11px; color:#CFDAE6; transition:color .2s ease; }
+  .foot-col a:hover{ color:var(--white); }
+  .foot-bottom{ display:flex; justify-content:space-between; font-size:12.5px; color:#6F8AA6; flex-wrap:wrap; gap:10px; }
+  .foot-bottom span.mono{ font-family:'IBM Plex Mono'; }
+
+  /* ---------- REQUIREMENTS ---------- */
+  .req-cols{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .req-col{ background:var(--white); padding:34px 32px; }
+  .req-col h4{ font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--blue); margin-bottom:20px; }
+  .req-item{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14.5px; color:var(--slate); }
+  .req-item:last-child{ border-bottom:none; }
+  .req-item .tag3{ flex-shrink:0; font-family:'IBM Plex Mono'; font-size:11.5px; font-weight:600; color:var(--navy); background:var(--paper-deep); padding:3px 8px; border-radius:5px; height:fit-content; }
+  @media (max-width:760px){ .req-cols{ grid-template-columns:1fr; } }
+
+  /* ---------- DATA MODEL ---------- */
+  .erd{ display:flex; flex-wrap:wrap; justify-content:center; gap:14px 18px; margin-bottom:36px; position:relative; }
+  .entity{
+    background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+    min-width:168px; overflow:hidden;
+  }
+  .entity .e-head{ background:var(--navy); color:var(--white); font-family:'IBM Plex Mono'; font-size:11.5px; padding:9px 14px; letter-spacing:.03em; }
+  .entity .e-body{ padding:10px 14px; }
+  .entity .e-body div{ font-size:12.5px; color:var(--slate); padding:3px 0; }
+  .entity .e-body div.pk{ color:var(--navy); font-weight:600; }
+  .entity .e-body div.pk::after{ content:" · PK"; font-size:10px; color:var(--sky); font-weight:500; }
+  .rel-list{ max-width:640px; margin:0 auto; }
+  .rel-list .rel{ display:flex; gap:12px; font-size:14.5px; color:var(--slate); padding:10px 0; border-bottom:1px solid var(--line); }
+  .rel-list .rel:last-child{ border-bottom:none; }
+  .rel-list .rel .card{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--white); background:var(--blue); padding:2px 8px; border-radius:20px; flex-shrink:0; height:fit-content; margin-top:2px; }
+
+  /* ---------- RISKS ---------- */
+  .risk-list{ margin-top:56px; max-width:820px; margin-left:auto; margin-right:auto; }
+  .risk-list h4{ font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--slate-light); margin-bottom:20px; text-align:center; }
+  .risk{ display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:center; padding:16px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .risk:last-child{ border-bottom:none; }
+  .risk .r{ color:#94651F; }
+  .risk .m{ color:var(--blue); text-align:right; }
+  .risk .arrow{ color:var(--slate-light); font-family:'IBM Plex Mono'; font-size:12px; }
+  @media (max-width:700px){ .risk{ grid-template-columns:1fr; text-align:left; gap:4px; } .risk .m{ text-align:left; } .risk .arrow{ display:none; } }
+
+  /* ---------- FAQ ---------- */
+  .faq{ max-width:760px; margin:0 auto; }
+  .faq-item{ border-bottom:1px solid var(--line); }
+  .faq-item:first-child{ border-top:1px solid var(--line); }
+  .faq-q{
+    width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    padding:22px 4px; display:flex; justify-content:space-between; align-items:center; gap:20px;
+    font-family:'Newsreader'; font-size:18px; color:var(--navy); font-weight:500;
+  }
+  .faq-q .plus{ font-family:'IBM Plex Mono'; font-size:18px; color:var(--blue); flex-shrink:0; transition:transform .25s ease; }
+  .faq-item.open .faq-q .plus{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .faq-a p{ padding:0 4px 22px; color:var(--slate); font-size:15px; max-width:640px; }
+  .faq-item.open .faq-a{ max-height:200px; }
+
+  /* reveal animation */
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="dot"></span>CareConnect</div>
+    <div class="nav-links">
+      <a href="#product">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#trust">Trust &amp; security</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#results">Results</a>
+    </div>
+    <a href="#cta" class="nav-cta desktop-cta">Request a demo</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="wrap">
+      <a href="#product">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#trust">Trust &amp; security</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#results">Results</a>
+      <a href="#cta" class="nav-cta">Request a demo</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Clinic operations, modernized</div>
+      <h1>The clinic runs<br>on time, <em>every time.</em></h1>
+      <p class="lede">CareConnect replaces the appointment book and the patient folder with one secure system — so nothing gets double-booked, misplaced, or lost in a filing cabinet again.</p>
+      <div class="btn-row">
+        <a href="#how" class="btn btn-primary">See it in action →</a>
+        <a href="#trust" class="btn btn-ghost">How we protect patient data</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num">0</div><div class="lbl">double-bookings possible</div></div>
+        <div class="stat"><div class="num">&lt;2s</div><div class="lbl">booking confirmation time</div></div>
+        <div class="stat"><div class="num">99.5%</div><div class="lbl">uptime target</div></div>
+      </div>
+    </div>
+
+    <div class="device reveal">
+      <div class="device-bar">
+        <span></span><span></span><span></span>
+        <div class="tab">careconnect.clinic/book</div>
+      </div>
+      <div class="device-body">
+        <div class="device-title">
+          <h4>Book with Dr. Adaeze</h4>
+          <span>General Practice</span>
+        </div>
+        <div class="day-row">
+          <div class="day"><div>MON</div><div class="d">24</div></div>
+          <div class="day active"><div>TUE</div><div class="d">25</div></div>
+          <div class="day"><div>WED</div><div class="d">26</div></div>
+          <div class="day"><div>THU</div><div class="d">27</div></div>
+        </div>
+        <div class="slot-grid">
+          <div class="slot taken">9:00</div>
+          <div class="slot">9:30</div>
+          <div class="slot taken">10:00</div>
+          <div class="slot picked">10:30</div>
+          <div class="slot">11:00</div>
+          <div class="slot">11:30</div>
+        </div>
+        <div class="confirm-row">
+          <div class="ok">✓</div>
+          Slot held — confirmation sent by SMS &amp; email
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM / SOLUTION ================= -->
+<section class="section band" id="product">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Why teams switch</div>
+      <h2>From a folder that can go missing, to a record that can't.</h2>
+      <p>CareConnect was scoped directly against the daily friction of running CareConnect Clinic on paper — scheduling conflicts, lost history, and a front desk stuck cross-referencing everything by hand.</p>
+    </div>
+
+    <div class="compare reveal">
+      <div class="before">
+        <h3>On paper, today</h3>
+        <ul>
+          <li>Double-bookings, because no one has a real-time view of who's free.</li>
+          <li>Misplaced or damaged files leave incomplete history at the point of care.</li>
+          <li>Long waits while staff track down a chart or check-in sheet.</li>
+          <li>Front-desk staff manually cross-check bookings, schedules, and folders all day.</li>
+          <li>No record of no-shows, attendance, or how doctors' time is actually used.</li>
+        </ul>
+      </div>
+      <div class="after">
+        <h3>With CareConnect</h3>
+        <ul>
+          <li>Every slot checked against live availability — a double-booking can't be saved.</li>
+          <li>One encrypted patient record, always retrievable, never lost in transit.</li>
+          <li>Patients check in and are already in the queue before they sit down.</li>
+          <li>Booking, rescheduling, and reminders run themselves in the background.</li>
+          <li>Attendance and utilization reporting, ready whenever the Clinic Manager needs it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STAKEHOLDERS ================= -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">One system, five roles</div>
+      <h2>Built for whoever's using it that day.</h2>
+      <p>A patient booking a check-up and a clinic manager reviewing last month's no-shows are looking at the same underlying record — shaped to what each of them actually needs to do.</p>
+    </div>
+    <div class="role-grid reveal">
+      <div class="role-card">
+        <div class="idx">01</div>
+        <h4>Patients</h4>
+        <p>Book, reschedule, or cancel without calling during business hours — and get a reminder before every visit.</p>
+      </div>
+      <div class="role-card">
+        <div class="idx">02</div>
+        <h4>Doctors</h4>
+        <p>Open the day's schedule with full patient history attached, and log diagnosis and notes right after the visit.</p>
+      </div>
+      <div class="role-card">
+        <div class="idx">03</div>
+        <h4>Nurses</h4>
+        <p>See the day's queue and intake status at a glance, so vitals and prep never fall behind arrivals.</p>
+      </div>
+      <div class="role-card">
+        <div class="idx">04</div>
+        <h4>Admin staff</h4>
+        <p>Register a patient once, reuse the profile forever, and resolve phone bookings against real-time availability.</p>
+      </div>
+      <div class="role-card">
+        <div class="idx">05</div>
+        <h4>Clinic manager</h4>
+        <p>Pull attendance and doctor-utilization reports for any date range, with every access logged for compliance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="band">
+  <div class="wrap">
+
+    <div class="feature-row reveal">
+      <div class="feature-copy">
+        <div class="tag">Doctor &amp; staff dashboard</div>
+        <h3>Today's schedule, arrivals, and alerts — at a glance.</h3>
+        <p>The moment a doctor logs in, the day is already laid out: who's booked, who's arrived, and which chart to open next — no separate lookup required.</p>
+        <ul>
+          <li>Linked patient history opens with each appointment</li>
+          <li>Visit notes and prescriptions attach directly to the slot</li>
+          <li>Nurses see the same queue, filtered to intake status</li>
+        </ul>
+      </div>
+      <div class="feature-visual mock-card">
+        <div class="mock-head"><span class="t">TODAY — TUESDAY</span><span class="t">4 of 9 arrived</span></div>
+        <div class="mock-body">
+          <div class="sched-row"><div class="time">09:00</div><div class="bar busy">T. Nwachukwu — Follow-up<span class="tag2">Arrived</span></div></div>
+          <div class="sched-row"><div class="time">09:30</div><div class="bar">C. Eze — New patient</div></div>
+          <div class="sched-row"><div class="time">10:00</div><div class="bar busy">A. Bello — Vitals check<span class="tag2">Arrived</span></div></div>
+          <div class="sched-row"><div class="time">10:30</div><div class="bar">M. Okafor — Consult</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reverse reveal">
+      <div class="feature-copy">
+        <div class="tag">Booking &amp; registration</div>
+        <h3>Validated the moment it's typed, not the moment it's rejected.</h3>
+        <p>Patients register once with live field validation, then book against availability that's checked in real time — the same safeguard that keeps staff from double-booking by phone.</p>
+        <ul>
+          <li>Inline validation on every required field</li>
+          <li>Duplicate-profile detection on registration</li>
+          <li>Slot holds release automatically if unconfirmed</li>
+        </ul>
+      </div>
+      <div class="feature-visual mock-card form-mock">
+        <div class="mock-head"><span class="t">NEW PATIENT — REGISTER</span></div>
+        <div class="mock-body">
+          <div class="field"><label>Full name</label><div class="input valid">Ijeoma Chukwu</div></div>
+          <div class="field"><label>Phone number</label><div class="input valid">+234 803 •• •• 12</div></div>
+          <div class="field"><label>Preferred doctor</label><div class="input">Dr. Adaeze — General Practice</div></div>
+          <div class="form-submit">Continue to booking →</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reveal">
+      <div class="feature-copy">
+        <div class="tag">Attendance &amp; utilization reporting</div>
+        <h3>Visibility for whoever plans next week's staffing.</h3>
+        <p>Reminders and no-show tracking roll up automatically into the reports a clinic manager actually needs — no exporting the appointment book into a spreadsheet by hand.</p>
+        <ul>
+          <li>No-show and reschedule rate, by doctor or date range</li>
+          <li>Doctor utilization against booked capacity</li>
+          <li>Exportable for board and budget reviews</li>
+        </ul>
+      </div>
+      <div class="feature-visual mock-card report-mock">
+        <div class="mock-head"><span class="t">UTILIZATION — LAST 4 WEEKS</span></div>
+        <div class="mock-body">
+          <div class="bar-chart">
+            <div class="col"><div class="fill" style="height:70%"></div><div class="lbl">W1</div></div>
+            <div class="col"><div class="fill" style="height:84%"></div><div class="lbl">W2</div></div>
+            <div class="col"><div class="fill" style="height:61%"></div><div class="lbl">W3</div></div>
+            <div class="col"><div class="fill" style="height:92%"></div><div class="lbl">W4</div></div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="n">11%</div><div class="l">no-show rate</div></div>
+            <div class="kpi"><div class="n">82%</div><div class="l">avg. utilization</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE / TRUST ================= -->
+<section class="section band-navy" id="trust">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Three-tier architecture</div>
+      <h2>Every path to patient data goes through the same locked door.</h2>
+      <p>Whether the request comes from the patient portal or a staff dashboard, it passes through one authenticated, encrypted, audit-logged API layer before it ever reaches the database.</p>
+    </div>
+
+    <div class="arch reveal">
+      <div class="arch-tier">
+        <div class="t-name">Client layer</div>
+        <div class="t-desc">Patient self-service portal · doctor &amp; nurse dashboards · front-desk console</div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-tier">
+        <div class="t-name">Application layer</div>
+        <div class="t-desc">Authenticated API · role-based access control · availability &amp; conflict checks · access logging</div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-tier">
+        <div class="t-name">Data layer</div>
+        <div class="t-desc">Encrypted relational database — patients, doctors, appointments, visit records</div>
+      </div>
+    </div>
+
+    <div class="nfr-pills reveal">
+      <div class="pill"><b>TLS</b> in transit</div>
+      <div class="pill"><b>AES</b> at rest</div>
+      <div class="pill"><b>99.5%</b> uptime</div>
+      <div class="pill"><b>&lt;2s</b> response time</div>
+      <div class="pill"><b>Role-based</b> access control</div>
+      <div class="pill"><b>Full</b> audit logging</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REQUIREMENTS ================= -->
+<section class="section" id="requirements">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Requirements analysis</div>
+      <h2>Ten functional requirements. Seven non-functional constraints.</h2>
+      <p>Every screen in this system traces back to a numbered requirement from the specification — not a feature added because it looked good in a mockup.</p>
+    </div>
+    <div class="req-cols reveal">
+      <div class="req-col">
+        <h4>Functional (what it does)</h4>
+        <div class="req-item"><span class="tag3">FR1–2</span>Patients manage a profile and book against real-time doctor availability.</div>
+        <div class="req-item"><span class="tag3">FR3–4</span>Overlapping slots are blocked outright; reschedules and cancellations are self-service.</div>
+        <div class="req-item"><span class="tag3">FR5</span>Automated SMS/email reminders go out on a configurable schedule.</div>
+        <div class="req-item"><span class="tag3">FR6–8</span>Doctors see a daily schedule with linked history, and attach diagnosis, prescription, and notes to each visit.</div>
+        <div class="req-item"><span class="tag3">FR9–10</span>Attendance/utilization reports run for any date range, with every record access logged.</div>
+      </div>
+      <div class="req-col">
+        <h4>Non-functional (how well it does it)</h4>
+        <div class="req-item"><span class="tag3">NFR1</span>HIPAA-equivalent handling for all patient data, in transit and at rest.</div>
+        <div class="req-item"><span class="tag3">NFR2–3</span>99.5% uptime during clinic hours; core actions complete in under 2 seconds.</div>
+        <div class="req-item"><span class="tag3">NFR4</span>Non-technical staff productive after one day of training.</div>
+        <div class="req-item"><span class="tag3">NFR5–6</span>Role-based access to the minimum necessary data, with full audit trails on every record touch.</div>
+        <div class="req-item"><span class="tag3">NFR7</span>Architecture supports 5x current patient volume without a redesign.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATA MODEL ================= -->
+<section class="section band" id="data-model">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Data modeling · 3NF</div>
+      <h2>Five entities, normalized so nothing is stored twice.</h2>
+      <p>The schema was carried through 1NF, 2NF, and 3NF — repeating groups split out, partial dependencies removed, and transitive dependencies like doctor specialty pulled into their own table.</p>
+    </div>
+    <div class="erd reveal">
+      <div class="entity">
+        <div class="e-head">Patient</div>
+        <div class="e-body"><div class="pk">PatientID</div><div>Name, phone, DOB</div></div>
+      </div>
+      <div class="entity">
+        <div class="e-head">Doctor</div>
+        <div class="e-body"><div class="pk">DoctorID</div><div>Name, specialty</div></div>
+      </div>
+      <div class="entity">
+        <div class="e-head">Appointment</div>
+        <div class="e-body"><div class="pk">AppointmentID</div><div>PatientID (FK)</div><div>DoctorID (FK)</div><div>Date, time, status</div></div>
+      </div>
+      <div class="entity">
+        <div class="e-head">MedicalRecord</div>
+        <div class="e-body"><div class="pk">RecordID</div><div>AppointmentID (FK)</div><div>Diagnosis, notes</div></div>
+      </div>
+      <div class="entity">
+        <div class="e-head">StaffUser</div>
+        <div class="e-body"><div class="pk">StaffID</div><div>Role, access level</div></div>
+      </div>
+    </div>
+    <div class="rel-list reveal">
+      <div class="rel"><span class="card">1:N</span>A Patient has zero or many Appointments; each Appointment belongs to exactly one Patient.</div>
+      <div class="rel"><span class="card">1:N</span>A Doctor has zero or many Appointments; each Appointment belongs to exactly one Doctor.</div>
+      <div class="rel"><span class="card">0/1:1</span>An Appointment produces at most one Medical Record, which always traces back to exactly one Appointment.</div>
+      <div class="rel"><span class="card">1:N</span>A Patient accumulates zero or many Medical Records over time.</div>
+      <div class="rel"><span class="card">1:N</span>A Staff User registers zero or many Patients — an optional administrative link.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="section" id="results">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">What changes, in numbers</div>
+      <h2>The feasibility case, not just the pitch.</h2>
+      <p>These figures come straight from the project's own cost-benefit analysis — the same one used to justify the build to clinic management.</p>
+    </div>
+    <div class="stats-grid reveal">
+      <div class="stat-card"><div class="big">15–30%</div><div class="desc">fewer no-shows from automated reminders</div></div>
+      <div class="stat-card"><div class="big">5–8 hrs</div><div class="desc">staff time saved per week on filing</div></div>
+      <div class="stat-card"><div class="big">12–18 mo</div><div class="desc">expected payback on first-year cost</div></div>
+      <div class="stat-card"><div class="big">1 day</div><div class="desc">training needed for non-technical staff</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROLLOUT ================= -->
+<section class="section band">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Rollout plan</div>
+      <h2>A phased path off paper, not a single risky cutover.</h2>
+      <p>Each phase runs alongside the existing paper process until confidence — and adoption — is there to retire it.</p>
+    </div>
+    <div class="timeline reveal">
+      <div class="phase">
+        <div class="marker">01</div>
+        <h4>Core system, parallel run</h4>
+        <p>Booking, records, and schedule modules go live and run alongside the paper system.</p>
+      </div>
+      <div class="phase">
+        <div class="marker">02</div>
+        <h4>Self-service &amp; reminders</h4>
+        <p>Patients book directly and reminders go out automatically. The appointment book retires.</p>
+      </div>
+      <div class="phase">
+        <div class="marker">03</div>
+        <h4>Reporting &amp; full cutover</h4>
+        <p>Attendance and utilization reporting come online. Paper patient files are fully retired.</p>
+      </div>
+    </div>
+
+    <div class="risk-list reveal">
+      <h4>Key risks, named up front — and their mitigations</h4>
+      <div class="risk">
+        <div class="r">Staff resistance to change</div>
+        <div class="arrow">→</div>
+        <div class="m">Hands-on, role-based training and a phased, parallel rollout</div>
+      </div>
+      <div class="risk">
+        <div class="r">Data migration errors from paper records</div>
+        <div class="arrow">→</div>
+        <div class="m">Structured, double-checked migration with a reconciliation audit</div>
+      </div>
+      <div class="risk">
+        <div class="r">Privacy or security exposure</div>
+        <div class="arrow">→</div>
+        <div class="m">Encryption, role-based access, and audit logging built in from day one</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Questions clinic management asked</div>
+      <h2>Before signing off on the build.</h2>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item open">
+        <button class="faq-q"><span>What happens to the paper records we already have?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>They're migrated in a structured, double-checked batch during Phase 1, with a reconciliation audit before any paper file is retired — nothing is discarded until it's confirmed to match.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Does this replace billing or e-prescribing too?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>No — billing, insurance claims, e-prescribing, and telehealth are explicitly out of scope for this phase, and would be scoped as separate future work.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>How long before front-desk staff are productive on it?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>NFR4 sets the bar at one day of training for non-technical staff, backed by role-based sessions before go-live and a guided interface for patients.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>What if the system goes down mid-clinic-day?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>The system is built to a 99.5% uptime target during clinic hours, and the phased rollout keeps a parallel paper process available until confidence is established.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta-block" id="cta">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Ready to move the front desk off paper?</h2>
+      <p>Walk through the full system specification, or see the booking flow live.</p>
+      <div class="cta-btns">
+        <a href="#" class="btn btn-primary">Request a demo →</a>
+        <a href="#" class="btn btn-ghost">Download the spec (PDF)</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo"><span class="dot"></span>CareConnect</div>
+        <p>A clinic appointment and records system built to replace the paper folder and the appointment book — for good.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Product</h5>
+          <a href="#product">Overview</a>
+          <a href="#how">How it works</a>
+          <a href="#trust">Trust &amp; security</a>
+        </div>
+        <div class="foot-col">
+          <h5>Project</h5>
+          <a href="#requirements">Requirements</a>
+          <a href="#data-model">Data model</a>
+          <a href="#results">Feasibility</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CareConnect Clinic Management</span>
+      <span class="mono">Systems Analysis &amp; Design — Group 8</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+  // ---- Reveal on scroll ----
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold:0.15 });
+  reveals.forEach(el=>io.observe(el));
+
+  // ---- Scroll progress bar ----
+  const progressBar = document.getElementById('progressBar');
+  function updateProgress(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    progressBar.style.width = max > 0 ? (scrolled / max * 100) + '%' : '0%';
+  }
+  document.addEventListener('scroll', updateProgress, { passive:true });
+  updateProgress();
+
+  // ---- Mobile nav drawer ----
+  const navToggle = document.getElementById('navToggle');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  navToggle.addEventListener('click', ()=>{
+    const isOpen = mobileDrawer.classList.toggle('open');
+    navToggle.classList.toggle('open', isOpen);
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  mobileDrawer.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      mobileDrawer.classList.remove('open');
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // ---- Active nav link on scroll ----
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = Array.from(navLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const navIO = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const link = document.querySelector('.nav-links a[href="#' + entry.target.id + '"]');
+      if(!link) return;
+      if(entry.isIntersecting){
+        navLinks.forEach(a=>a.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s=>navIO.observe(s));
+
+  // ---- Count-up stats ----
+  function animateCount(el){
+    const text = el.textContent;
+    const match = text.match(/^([<>]?)([\d.]+)(.*)$/);
+    if(!match) return;
+    const [, prefix, numStr, suffix] = match;
+    const target = parseFloat(numStr);
+    const decimals = (numStr.split('.')[1] || '').length;
+    const duration = 1100;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = (target * eased).toFixed(decimals);
+      el.textContent = prefix + val + suffix;
+      if(p < 1) requestAnimationFrame(tick);
+      else el.textContent = text;
+    }
+    requestAnimationFrame(tick);
+  }
+  const countTargets = document.querySelectorAll('.stat-row .num, .stat-card .big');
+  const countIO = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ animateCount(e.target); countIO.unobserve(e.target); }
+    });
+  }, { threshold:0.6 });
+  countTargets.forEach(el=>countIO.observe(el));
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    q.addEventListener('click', ()=>{
+      const willOpen = !item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(o=>o.classList.remove('open'));
+      if(willOpen) item.classList.add('open');
+    });
+  });
+
+  // ---- Back to top ----
+  const toTop = document.getElementById('toTop');
+  document.addEventListener('scroll', ()=>{
+    toTop.classList.toggle('show', window.scrollY > 700);
+  }, { passive:true });
+  toTop.addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
+</script>
+
+</body>
+</html>
