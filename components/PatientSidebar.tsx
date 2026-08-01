@@ -55,6 +55,7 @@ const links = [
   { href: '/patient/appointments', label: 'Appointments', Icon: Icons.Appointments },
   { href: '/patient/appointments/book', label: 'Book A Slot', Icon: Icons.BookSlot },
   { href: '/patient/records', label: 'Medical Records', Icon: Icons.Records },
+  { href: '/patient/profile', label: 'Profile & settings', Icon: Icons.User },
 ];
 
 export default function PatientSidebar({ patientName, patientEmail }: PatientSidebarProps) {

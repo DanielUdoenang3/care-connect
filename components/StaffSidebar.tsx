@@ -45,6 +45,11 @@ const Icons = {
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
     </svg>
   ),
+  Settings: () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+  ),
   Menu: ({ open }: { open: boolean }) => open ? (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -65,6 +70,7 @@ export default function StaffSidebar({ role, staffName, staffEmail }: StaffSideb
     { href: '/staff/schedule', label: 'Clinic Schedule', Icon: Icons.Schedule },
     { href: '/staff/patients', label: 'Patient Registry', Icon: Icons.Patients },
     ...(role === 'MANAGER' ? [{ href: '/staff/reports', label: 'Performance Reports', Icon: Icons.Reports }] : []),
+    { href: '/staff/profile', label: 'Profile & settings', Icon: Icons.Settings },
   ];
 
   return (
