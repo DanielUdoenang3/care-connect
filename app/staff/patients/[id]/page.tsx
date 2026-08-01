@@ -92,7 +92,7 @@ export default async function PatientDetailPage({ params }: { params: { id: stri
           <Link href={`/staff/patients/${patient.id}/add-record`} className="btn btn-primary" style={{ fontSize: '13px', padding: '8px 16px' }}>+ Add record</Link>
         )}
       </div>
-      <StaffMedicalRecordsList patientId={patient.id} records={patient.medicalRecords} userRole={session.role} />
+      <StaffMedicalRecordsList patientId={patient.id} records={patient.medicalRecords} userRole={session.role || 'STAFF'} />
     </div>
   );
 }
