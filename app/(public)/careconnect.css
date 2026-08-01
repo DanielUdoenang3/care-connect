@@ -40,11 +40,6 @@ img{max-width:100%; display:block;}
   display:flex; align-items:center; gap:10px;
   margin-bottom:18px;
 }
-.eyebrow::before{
-  content:"";
-  width:22px; height:1px; background:var(--blue);
-  display:inline-block;
-}
 
 /* ---------- NAV ---------- */
 header{
@@ -191,7 +186,6 @@ section{ position:relative; }
 .band{ background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .band-navy{ background:var(--navy); color:var(--white); }
 .band-navy .eyebrow{ color:var(--sky); }
-.band-navy .eyebrow::before{ background:var(--sky); }
 .band-navy h2{ color:var(--white); }
 .band-navy p{ color:#B9C9DB; }
 

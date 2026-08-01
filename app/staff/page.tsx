@@ -12,10 +12,12 @@ export default async function StaffDashboardPage() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
 
-  const todayCount = await prisma.appointment.count({ where: { date: { gte: today, lt: tomorrow } } });
-  const patientCount = await prisma.patient.count();
-  const pendingCount = await prisma.appointment.count({ where: { status: 'PENDING', date: { gte: today, lt: tomorrow } } });
-  const confirmedCount = await prisma.appointment.count({ where: { status: 'CONFIRMED', date: { gte: today, lt: tomorrow } } });
+  const [todayCount, patientCount, pendingCount, confirmedCount] = await Promise.all([
+    prisma.appointment.count({ where: { date: { gte: today, lt: tomorrow } } }),
+    prisma.patient.count(),
+    prisma.appointment.count({ where: { status: 'PENDING', date: { gte: today, lt: tomorrow } } }),
+    prisma.appointment.count({ where: { status: 'CONFIRMED', date: { gte: today, lt: tomorrow } } }),
+  ]);
 
   const roleGreeting: Record<string, string> = {
     DOCTOR: "Here's your clinic schedule for today.",

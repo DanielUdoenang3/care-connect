@@ -14,8 +14,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         backdropFilter: 'blur(10px)',
       }}>
         <div className="wrap" style={{ display: 'flex', alignItems: 'center', height: '68px' }}>
-          <a href="/" className="logo" style={{ textDecoration: 'none' }}>
-            <span className="dot"></span>CareConnect
+          <a href="/" className="logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+            <img src="/careconnect-removebg-preview.png" alt="CareConnect" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+            CareConnect
           </a>
         </div>
       </header>

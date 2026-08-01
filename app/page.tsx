@@ -298,7 +298,7 @@ const bodyHtml = `
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <div class="logo"><span class="dot"></span>CareConnect</div>
+        <div class="logo"><img src="/careconnect-removebg-preview.png" alt="" style="width: 28px; height: 28px; object-fit: contain;" />CareConnect</div>
         <p>A clinic appointment and records system built to replace the paper folder and the appointment book — for good.</p>
       </div>
       <div class="foot-cols">

@@ -68,6 +68,9 @@ model MedicalRecord {
   diagnosis     String
   prescription  String?
   notes         String?
+  fileUrl       String?
+  fileName      String?
+  fileSize      Int?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])

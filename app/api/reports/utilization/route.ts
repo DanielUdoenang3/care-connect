@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       if (a.status === 'CANCELLED') doctorMap[key].cancelled++;
     }
 
-    await logAction({ actorId: session.userId, actorType: 'STAFF', action: 'REPORT_VIEWED', details: `${fromStr} to ${toStr}` });
+    logAction({ actorId: session.userId, actorType: 'STAFF', action: 'REPORT_VIEWED', details: `${fromStr} to ${toStr}` });
 
     return NextResponse.json({
       from, to, total, completed, cancelled, pending, confirmed,

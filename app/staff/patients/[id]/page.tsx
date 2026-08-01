@@ -4,6 +4,8 @@ import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { logAction } from '@/lib/audit';
 
+import StaffMedicalRecordsList from '@/components/StaffMedicalRecordsList';
+
 export default async function PatientDetailPage({ params }: { params: { id: string } }) {
   const session = await getSession();
   if (!session || session.accountType !== 'STAFF') redirect('/staff-login');
@@ -24,7 +26,8 @@ export default async function PatientDetailPage({ params }: { params: { id: stri
 
   if (!patient) notFound();
 
-  await logAction({ actorId: session.userId, actorType: 'STAFF', action: 'PATIENT_RECORD_ACCESSED', details: patient.id });
+  // Non-blocking audit log
+  logAction({ actorId: session.userId, actorType: 'STAFF', action: 'PATIENT_RECORD_ACCESSED', details: patient.id });
 
   function formatDate(d: Date) {
     return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -89,20 +92,7 @@ export default async function PatientDetailPage({ params }: { params: { id: stri
           <Link href={`/staff/patients/${patient.id}/add-record`} className="btn btn-primary" style={{ fontSize: '13px', padding: '8px 16px' }}>+ Add record</Link>
         )}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {patient.medicalRecords.length === 0 ? (
-          <p style={{ color: 'var(--slate)' }}>No medical records yet.</p>
-        ) : patient.medicalRecords.map(r => (
-          <div key={r.id} style={{ background: 'var(--white)', border: '1px solid var(--line)', borderRadius: '12px', padding: '20px 22px', boxShadow: 'var(--shadow)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <div style={{ fontFamily: "'Newsreader', serif", fontSize: '17px', fontWeight: 600, color: 'var(--navy)' }}>{r.diagnosis}</div>
-              <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: 'var(--slate-light)' }}>{formatDate(r.createdAt)}</div>
-            </div>
-            {r.prescription && <div style={{ fontSize: '13.5px', color: 'var(--slate)', marginBottom: '6px' }}><strong>Rx:</strong> {r.prescription}</div>}
-            {r.notes && <div style={{ fontSize: '13px', color: 'var(--slate-light)' }}>{r.notes}</div>}
-          </div>
-        ))}
-      </div>
+      <StaffMedicalRecordsList patientId={patient.id} records={patient.medicalRecords} userRole={session.role} />
     </div>
   );
 }

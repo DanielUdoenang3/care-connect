@@ -12,14 +12,23 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { patientId, appointmentId, diagnosis, prescription, notes } = body;
+    const { patientId, appointmentId, diagnosis, prescription, notes, fileUrl, fileName, fileSize } = body;
 
     if (!patientId || !diagnosis) {
       return NextResponse.json({ error: 'Patient and diagnosis are required.' }, { status: 400 });
     }
 
     const record = await prisma.medicalRecord.create({
-      data: { patientId, appointmentId: appointmentId || null, diagnosis, prescription: prescription || null, notes: notes || null },
+      data: {
+        patientId,
+        appointmentId: appointmentId || null,
+        diagnosis,
+        prescription: prescription || null,
+        notes: notes || null,
+        fileUrl: fileUrl || null,
+        fileName: fileName || null,
+        fileSize: fileSize || null,
+      },
     });
 
     // Mark appointment as completed if linked
@@ -27,7 +36,7 @@ export async function POST(request: NextRequest) {
       await prisma.appointment.update({ where: { id: appointmentId }, data: { status: 'COMPLETED' } });
     }
 
-    await logAction({ actorId: session.userId, actorType: 'STAFF', action: 'MEDICAL_RECORD_CREATED', details: `Patient ${patientId}` });
+    logAction({ actorId: session.userId, actorType: 'STAFF', action: 'MEDICAL_RECORD_CREATED', details: `Patient ${patientId}` });
 
     return NextResponse.json({ success: true, record }, { status: 201 });
   } catch (error) {
